@@ -2,12 +2,13 @@
 
 Deterministic English draughts (8x8 checkers) engine in Python 3.13 stdlib for `tiny-checkers-01-run-20261201`.
 
-- **Board:** 4x32-bit bitboards (`bm`, `bk`, `wm`, `wk`), precomputed step/jump tables, fast bitboard capture detection, and recursive multi-jumps.
-- **Search:** Negamax alpha-beta with iterative deepening, capture-only quiescence, deterministic position-adaptive node budget (20k; 40k with <=8 pieces; no clock/randomness), TT, 2-killer + history + capture/promotion/PST move ordering, and 40-ply root draw-awareness.
-- **Eval:** Man 100 / king 175 cp, ahead-more-ahead material scaling, PSTs, and capture-tension bonus.
-- **Size:** `main.py` <= 4,096 B; repo <= 8,192 B.
+- **Board & Move Gen:** 4x32-bit bitboards (`bm`, `bk`, `wm`, `wk`), precomputed king adjacency masks, byte-chunked packed step-move tables, fast bitboard capture detection, and recursive multi-jumps.
+- **Search:** Negamax alpha-beta with PVS, iterative deepening, capture-only quiescence, deterministic position-adaptive node budget (32k; 64k with <=8 pieces; no clock/randomness), cross-depth TT with staged TT-move ordering, 2-killer + history + capture/promotion/PST ordering, exact 40-ply draw detection, and root draw-awareness (`nc >= 28`).
+- **Eval:** Man 100 / king 175 cp via 11-bit chunked lookup tables, phase-aware MG/EG man PSTs, richer king centralisation, king-adjacent-to-enemy-man and king-endgame chase bonuses, ahead-more-ahead material scaling, and capture-tension bonus.
+- **Size:** `engine.py` packed into `main.py` (<= 4,096 B) via `makefun compress`; committed repo (`main.py`, `LICENSE`, `README.md`) <= 8,192 B.
 
-## Grade Locally
+## Pack & Grade Locally
 ```bash
+node <kit>/cli/makefun.mjs compress engine.py --out main.py
 node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot <repo> --driver process
 ```
